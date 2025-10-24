@@ -1,5 +1,8 @@
 import React, { useReducer } from 'react';
-import { Button, FlatList, Text, View } from 'react-native';
+import { FlatList, ScrollView, Text, View } from 'react-native';
+import Card from '../app_reuseable/components/Card';
+import CusButton from '../app_reuseable/components/CusButton';
+import Header from '../app_reuseable/components/Header';
 
 const initialState = {
     cart :[]
@@ -31,21 +34,40 @@ const products = [
 export default function addCart () {
     const [ state, dispatch ] = useReducer(reducer, initialState);
     return (
-        <View>
+        <ScrollView>
+            <Header title="SHOPPING CART" />
 
-            <Text>Products:</Text>
-            <FlatList 
+            <Text style={{ fontSize: 18, fontWeight: 'bold', margin: 20 }}>Products:</Text>
+            <FlatList
                 data={products}
                 keyExtractor={(item) => item.id.toString()}
                 renderItem={({ item }) => (
-                    <View>
-                        <Text>{item.name} - ${item.harga}</Text>
-                        <Button 
-                        title="Add to Cart"
-                        onPress={() => dispatch({ type: 'ADD_TO_CART', cart: item })}
-                        />
-                    </View>
+                    <Card
+                        title={item.name}
+                        no={item.id}
+                        subTitle={`Price: $${item.harga}`}
+                    >
+                        <View style={{ marginTop: 10 }}>
+                            <CusButton
+                                title="Add to Cart"
+                                onPress={() => dispatch({ type: 'ADD_TO_CART', cart: item })}
+                            />
+                        </View>
+                    </Card>
                 )} />
-        </View>  
+
+            <Text style={{ fontSize: 18, fontWeight: 'bold', margin: 20 }}>
+                Cart Items: {state.cart.length}
+            </Text>
+
+            {state.cart.length > 0 && (
+                <View style={{ margin: 20 }}>
+                    <CusButton
+                        title="Clear Cart"
+                        onPress={() => dispatch({ type: 'CLEAR_CART' })}
+                    />
+                </View>
+            )}
+        </ScrollView>
     )
 }
